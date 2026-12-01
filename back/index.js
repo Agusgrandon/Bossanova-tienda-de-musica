@@ -17,9 +17,9 @@ app.set("views", join(__dirname, "src/views"));
 Middlewares
 =============================*/
 app.use(cors());
-app.use(express.json());
+app.use(express.json()); // 
 app.use(express.urlencoded({ extended: true }));
-app.use(loggerUrl);
+app.use(loggerUrl); // funcion que consologeu alas solicitudes
 app.use(express.static(join(__dirname, "src/public")));
 app.use(session({
     secret: session_key,

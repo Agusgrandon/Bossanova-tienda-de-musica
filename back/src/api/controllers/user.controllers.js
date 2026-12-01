@@ -1,4 +1,6 @@
-import { buscarUsuario, insertarNuevoUsuario } from "../models/user.models.js";
+import { buscarUsuario, insertarNuevoUsuario} from "../models/user.models.js";
+import bcrypt from "bcrypt";
+
 
 /*==========
 POST USUARIO
@@ -7,8 +9,13 @@ export const crearUsuario = async (req, res) => {
 
     try {
         const { nombre, email, password } = req.body;
-        await insertarNuevoUsuario(nombre, email, password);
 
+        // 2 voy a hashear la contraseña
+        const saltRounds = 10;
+        const contrasenia = await bcrypt.hash(password, saltRounds);
+
+        await insertarNuevoUsuario(nombre, email, contrasenia);
+        // necesitamos comparar, necesitamos aplicar lo en el login tambien
         res.status(201).render("createUser", {
             title: "Crear usuario",
             message: "Usuario creado exitosamente."
@@ -62,7 +69,7 @@ export const iniciarSesion = async (req, res) => {
         }
 
         // Buscamos el usuario en la base de datos
-        const user = await buscarUsuario(email, password);
+        const user = await buscarUsuario(email);
 
         // Si no encontramos coincidencias
         if (!user) {
@@ -72,16 +79,27 @@ export const iniciarSesion = async (req, res) => {
                 error: "Credenciales incorrectas"
             });
         }
+        // Comparamos la contraseña ingresada con el hash guardado
+        const match = await bcrypt.compare(password, user.password);
 
-        // Guardamos el usuario en la sesión
-        req.session.user = {
-            id: user.id,
-            name: user.nombre,
-            email: user.email
-        };
-
-        // Redirigimos al dashboard
-        res.redirect("/dashboard/principal");
+       // Si la contraseña coincide
+       if(match){
+            // Guardamos el usuario en la sesión
+            req.session.user = {
+                id: user.id,
+                name: user.nombre,
+                email: user.email
+            };
+            // y redirigimos al dashboard
+            res.redirect("/dashboard/principal");
+       } else {
+            // Si la contraseña no coincide
+            res.render("login", {
+                title: "Login usuario",
+                about: "Login de usuario admin",
+                error: "Credenciales incorrectas"
+            });
+       }
 
     } catch (error) {
 
