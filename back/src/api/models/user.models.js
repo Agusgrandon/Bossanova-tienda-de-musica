@@ -18,10 +18,3 @@ export const buscarUsuario = async (email) => {
     return rows[0];
 };
 
-/*==========
-Verificar email
-export const selectAdminUser = (email) => {
-    const sql = "SELECT * FROM usuarios WHERE email = ? ";
-    return connection.query(sql, [email]);
-}
-==========*/
